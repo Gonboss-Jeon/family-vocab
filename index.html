@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2b630">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리집 영단어">
+<title>우리집 영단어</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
+<style>
+/* 단어장 공책: 연한 줄공책 바탕, 남색 잉크, 형광펜 노랑. 한 손 세로 화면 기준 한 줄 흐름 */
+:root{
+  --paper:#f3f5f8; --sheet:#ffffff; --ink:#1d2a44; --muted:#5d6a82; --rule:#d9dfe9;
+  --accent:#f2b630; --accent-ink:#3a2a00; --good:#1f8a5b; --bad:#c8463a; --soft:#e8edf5;
+  --f-display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --f-word:"Literata",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#121826; --sheet:#1b2335; --ink:#e6ebf5; --muted:#9aa6bd; --rule:#2c3750;
+  --accent:#f5c24e; --accent-ink:#2a1f00; --good:#4cc38a; --bad:#ef7b6e; --soft:#232d43; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121826; --sheet:#1b2335; --ink:#e6ebf5; --muted:#9aa6bd; --rule:#2c3750;
+  --accent:#f5c24e; --accent-ink:#2a1f00; --good:#4cc38a; --bad:#ef7b6e; --soft:#232d43; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--f-display);font-weight:400;font-size:2rem;margin:0;letter-spacing:.01em}
+h2{font-family:var(--f-display);font-weight:400;font-size:1.35rem;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.95rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.add{border-style:dashed;color:var(--muted)}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;min-width:0;font:inherit;padding:8px 12px;border-radius:10px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink)}
+.today{font-size:.95rem;color:var(--muted)}
+.today b{color:var(--ink)}
+.decks{display:grid;grid-template-columns:1fr;gap:12px}
+.deck{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.deck-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.deck-sub{color:var(--muted);font-size:.88rem}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.nums{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.b{font:inherit;font-weight:500;border-radius:10px;padding:10px 14px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer;flex:1 1 auto}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.back{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:4px 0}
+.study-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.count{font-variant-numeric:tabular-nums;color:var(--muted)}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:18px;min-height:240px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;cursor:pointer;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--rule) 35px 36px);background-position:0 20px}
+.word{font-family:var(--f-word);font-weight:700;font-size:clamp(2rem,9vw,2.8rem);line-height:1.15;overflow-wrap:anywhere;background:var(--sheet);padding:0 8px}
+.meaning{font-size:1.3rem;font-weight:500;background:var(--sheet);padding:2px 8px}
+.hint{font-size:.85rem;color:var(--muted);background:var(--sheet);padding:0 6px}
+.say{border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;padding:14px 16px;border-radius:12px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--sheet))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--sheet))}
+.result{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.big{font-family:var(--f-display);font-size:2.6rem;line-height:1}
+.miss{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto}
+.miss div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--rule);padding:4px 0}
+.miss span:first-child{font-family:var(--f-word);font-weight:600}
+.note{font-size:.82rem;color:var(--muted)}
+.duo{border:2px solid var(--accent)}
+.pairrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.92rem}
+.pairrow select{font:inherit;padding:6px 10px;border-radius:10px;border:1.5px solid var(--rule);background:var(--sheet);color:var(--ink)}
+.stamps{display:flex;gap:6px}
+.stamps span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;color:var(--muted)}
+.stamps i{width:30px;height:30px;border-radius:50%;border:2px dashed var(--rule);display:grid;place-items:center;font-style:normal;font-size:.95rem}
+.stamps i.on{border:2px solid var(--bad);color:var(--bad);font-family:var(--f-display);transform:rotate(-12deg)}
+.turn{font-family:var(--f-display);font-size:1.5rem;text-align:center;padding:8px;border-radius:12px;background:var(--soft)}
+.turn.kid{background:var(--accent);color:var(--accent-ink)}
+.bigstamp{align-self:center;width:130px;height:130px;border-radius:50%;border:5px double var(--bad);color:var(--bad);display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-size:1.4rem;line-height:1.15;transform:rotate(-10deg)}
+.score2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.score2 > div{background:var(--soft);border-radius:12px;padding:10px}
+@media (prefers-reduced-motion:no-preference){.card,.opt{transition:background-color .15s,border-color .15s}}
+</style>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <h1>우리집 영단어</h1>
+    <span class="today" id="today"></span>
+  </div>
+  <div class="who" id="who"></div>
+  <div class="decks" id="decks"><p class="note">단어장을 불러오는 중…</p></div>
+  <p class="note">공부한 기록은 이 휴대폰(브라우저)에 사람별로 저장됩니다. 식구마다 자기 휴대폰으로 열면 각자 따로 쌓입니다.</p>
+</div>
+
+<script>
+const DECKS=[
+  {id:"elem",name:"초등 필수",sub:"교육부 기본 어휘 중 초등 권장 단어",file:"words_elem.json"},
+  {id:"mid",name:"중·고 공통",sub:"교육부 기본 어휘 중 중학교·고등 공통 단어",file:"words_mid.json"},
+  {id:"high",name:"고등 심화",sub:"교육부 기본 어휘 중 고등 선택과목 단어",file:"words_high.json"},
+  {id:"life",name:"평생 생활 영어",sub:"여행·식당·병원·길 묻기에서 바로 쓰는 단어",file:"words_life.json"},
+];
+const SESSION=10, KNOWN=3, MAXBOX=5;
+const words={};
+const $=s=>document.querySelector(s);
+const app=$("#app");
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let people=load("vk_people",["나"]);
+let me=load("vk_me",people[0]); if(!people.includes(me)) me=people[0];
+let mem={}; // 기억 상자: {deckId:{word:box}}
+function loadMe(){mem=load("vk_mem_"+me,{})}
+function saveMe(){save("vk_mem_"+me,mem)}
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function todayCount(){const t=load("vk_day_"+me,{});return t[dayKey()]||0}
+function bumpToday(){const t=load("vk_day_"+me,{});t[dayKey()]=(t[dayKey()]||0)+1;save("vk_day_"+me,t)}
+loadMe();
+function memOf(n){return n===me?mem:load("vk_mem_"+n,{})}
+function saveMemOf(n,m){if(n===me){mem=m;saveMe()}else save("vk_mem_"+n,m)}
+function bumpDay(n){const t=load("vk_day_"+n,{});t[dayKey()]=(t[dayKey()]||0)+1;save("vk_day_"+n,t)}
+
+function speak(w){try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function boxOf(d,w,m=mem){return (m[d]&&m[d][w])||0}
+function setBox(d,w,b){(mem[d]=mem[d]||{})[w]=Math.max(0,Math.min(MAXBOX,b));saveMe()}
+function stats(d){const list=words[d]||[];let known=0,seen=0;for(const [w] of list){const b=boxOf(d,w);if(mem[d]&&w in mem[d])seen++;if(b>=KNOWN)known++}return{total:list.length,known,seen}}
+function pick(d,onlyWrong,m=mem){
+  const list=words[d]||[];
+  let pool=list.map(x=>({x,b:boxOf(d,x[0],m),seen:!!(m[d]&&x[0] in m[d]),r:Math.random()}));
+  if(onlyWrong) pool=pool.filter(p=>p.seen&&p.b<KNOWN);
+  else pool=pool.filter(p=>p.b<MAXBOX);
+  // 덜 외운 것 먼저, 같으면 섞기
+  pool.sort((a,b)=>(a.b-b.b)||(a.r-b.r));
+  return shuffle(pool.slice(0,SESSION).map(p=>p.x));
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderHome(){
+  app.innerHTML=`
+  <div class="top"><h1>우리집 영단어</h1><span class="today">오늘 <b>${todayCount()}</b>개 공부</span></div>
+  <div class="who" id="who"></div>
+  ${duoHtml()}
+  <div class="decks">${DECKS.map(dk=>{const s=stats(dk.id);const pct=s.total?Math.round(s.known/s.total*100):0;
+    const wrong=(words[dk.id]||[]).filter(([w])=>mem[dk.id]&&w in mem[dk.id]&&boxOf(dk.id,w)<KNOWN).length;
+    return `<section class="deck">
+      <div class="deck-head"><h2>${dk.name}</h2><span class="nums">${s.known} / ${s.total}</span></div>
+      <div class="deck-sub">${dk.sub}</div>
+      <div class="bar" aria-label="외운 비율 ${pct}%"><i style="width:${pct}%"></i></div>
+      <div class="btns">
+        <button class="b primary" data-go="card" data-d="${dk.id}">카드로 외우기</button>
+        <button class="b" data-go="quiz" data-d="${dk.id}">뜻 맞히기</button>
+        <button class="b" data-go="wrong" data-d="${dk.id}" ${wrong?"":"disabled"}>복습하기 ${wrong}</button>
+      </div></section>`}).join("")}</div>
+  <p class="note">한 번에 ${SESSION}개씩 나옵니다. '알아요'나 정답을 ${KNOWN}번 받으면 외운 단어로 칩니다. 기록은 이 휴대폰에 사람별로 저장됩니다. 식구마다 자기 휴대폰으로 열면 각자 따로 쌓입니다.</p>`;
+  renderWho();
+  bindDuo();
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const d=b.dataset.d,g=b.dataset.go;
+    const list=pick(d,g==="wrong");
+    if(!list.length) return;
+    g==="quiz"?startQuiz(d,list):startCards(d,list);
+  });
+}
+function renderWho(){
+  const w=$("#who");
+  w.innerHTML=people.map(p=>`<button class="chip" aria-pressed="${p===me}" data-p="${esc(p)}">${esc(p)}</button>`).join("")+`<button class="chip add" id="addp">+ 식구 추가</button>`;
+  w.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{me=b.dataset.p;save("vk_me",me);loadMe();renderHome()});
+  $("#addp").onclick=()=>{
+    w.innerHTML=`<form class="addrow" id="pf" style="width:100%"><input id="pname" maxlength="10" placeholder="이름 (예: 엄마, 민준)" aria-label="식구 이름"><button class="b primary" style="flex:0">추가</button><button type="button" class="b" style="flex:0" id="pc">취소</button></form>`;
+    $("#pname").focus();
+    $("#pc").onclick=renderWho;
+    $("#pf").onsubmit=e=>{e.preventDefault();const n=$("#pname").value.trim();if(n&&!people.includes(n)){people.push(n);save("vk_people",people)}if(n){me=n;save("vk_me",me);loadMe()}renderHome()};
+  };
+}
+
+function header(d,i,n){const dk=DECKS.find(x=>x.id===d);return `<div class="study-head"><button class="back" id="back">← 그만하기</button><span class="count">${dk.name} · ${i+1} / ${n}</span></div>`}
+
+function startCards(d,list){
+  let i=0,flipped=false;const res=[];
+  function show(){
+    const [w,m]=list[i];flipped=false;
+    app.innerHTML=header(d,i,list.length)+`
+      <div class="card" id="card" tabindex="0" role="button" aria-label="카드 뒤집기">
+        <div class="word">${esc(w)}</div>
+        <div class="meaning" id="mean" hidden>${esc(m)}</div>
+        <div class="hint" id="hint">눌러서 뜻 보기</div>
+      </div>
+      <div class="btns"><button class="say" id="say">🔊 발음 듣기</button></div>
+      <div class="btns"><button class="b" id="no" disabled>몰라요</button><button class="b primary" id="yes" disabled>알아요</button></div>`;
+    $("#back").onclick=renderHome;
+    $("#say").onclick=()=>speak(w);
+    const flip=()=>{if(flipped)return;flipped=true;$("#mean").hidden=false;$("#hint").hidden=true;$("#no").disabled=false;$("#yes").disabled=false;speak(w)};
+    $("#card").onclick=flip;$("#card").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+    const next=ok=>{setBox(d,w,ok?boxOf(d,w)+1:0);bumpToday();res.push({w,m,ok});i++;i<list.length?show():done(d,res)};
+    $("#no").onclick=()=>next(false);$("#yes").onclick=()=>next(true);
+  }
+  show();
+}
+
+function startQuiz(d,list){
+  let i=0;const res=[];const all=words[d];
+  function show(){
+    const [w,m]=list[i];
+    const wrongs=shuffle(all.filter(x=>x[1]!==m)).slice(0,3).map(x=>x[1]);
+    const opts=shuffle([m,...wrongs]);
+    app.innerHTML=header(d,i,list.length)+`
+      <div class="card" style="min-height:170px;cursor:default"><div class="word">${esc(w)}</div><button class="say" id="say">🔊 발음 듣기</button></div>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+    $("#back").onclick=renderHome;$("#say").onclick=()=>speak(w);
+    let answered=false;
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(answered)return;answered=true;
+      const ok=opts[+b.dataset.k]===m;
+      app.querySelectorAll(".opt").forEach(x=>{if(opts[+x.dataset.k]===m)x.classList.add("ok")});
+      if(!ok)b.classList.add("no");
+      setBox(d,w,ok?boxOf(d,w)+1:0);bumpToday();res.push({w,m,ok});speak(w);
+      setTimeout(()=>{i++;i<list.length?show():done(d,res)},ok?700:1600);
+    });
+  }
+  show();
+}
+
+function done(d,res){
+  const ok=res.filter(r=>r.ok).length;const miss=res.filter(r=>!r.ok);const s=stats(d);const dk=DECKS.find(x=>x.id===d);
+  app.innerHTML=`<div class="result">
+    <h2>${dk.name} 한 판 끝</h2>
+    <div><span class="big">${ok}</span> / ${res.length} 알았어요</div>
+    <div class="nums">${dk.name} 외운 단어 ${s.known} / ${s.total}</div>
+    ${miss.length?`<div><b>다시 볼 단어</b><div class="miss">${miss.map(r=>`<div><span>${esc(r.w)}</span><span>${esc(r.m)}</span></div>`).join("")}</div></div>`:`<div>전부 맞혔어요.</div>`}
+    <div class="btns"><button class="b primary" id="again">한 판 더</button><button class="b" id="home">처음으로</button></div>
+  </div>`;
+  $("#again").onclick=()=>{const l=pick(d,false);l.length?startCards(d,l):renderHome()};
+  $("#home").onclick=renderHome;
+}
+
+/* ---------- 아이와 함께 10분 ---------- */
+const DUO_DECK="elem", DUO_N=10; // 한 사람당 10개, 번갈아 20문제
+let pair=load("vk_pair",null);
+function okPair(){return pair&&people.includes(pair.kid)&&people.includes(pair.par)}
+function stampKey(){return "vk_stamp_"+pair.kid+"&"+pair.par}
+function dayKeyOf(dt){return dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate()}
+function streak(st){let n=0;const d=new Date();if(!st[dayKeyOf(d)])d.setDate(d.getDate()-1);while(st[dayKeyOf(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function duoHtml(){
+  const head=`<div class="deck-head"><h2>아이와 함께 10분</h2>`;
+  if(people.length<2) return `<section class="deck duo">${head}</div><div class="deck-sub">아이와 부모가 한 휴대폰으로 번갈아 초등 단어를 맞혀요. 위의 '+ 식구 추가'로 아이 이름을 넣으면 시작할 수 있어요.</div></section>`;
+  if(!okPair()) pair={kid:people[people.length-1],par:people[0]};
+  const st=load(stampKey(),{});const days=[];const names="일월화수목금토";
+  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const on=!!st[dayKeyOf(d)];days.push(`<span><i class="${on?"on":""}">${on?"참":""}</i>${k?names[d.getDay()]:"오늘"}</span>`)}
+  const opt=sel=>people.map(p=>`<option ${p===sel?"selected":""}>${esc(p)}</option>`).join("");
+  const doneToday=!!st[dayKey()];
+  return `<section class="deck duo">${head}<span class="nums">연속 ${streak(st)}일</span></div>
+    <div class="deck-sub">초등 단어로 아이와 부모가 한 문제씩 번갈아 맞혀요. 둘 다 ${DUO_N}개를 끝내면 오늘 도장을 찍어요.</div>
+    <div class="pairrow"><label>아이 <select id="pk">${opt(pair.kid)}</select></label><label>부모 <select id="pp">${opt(pair.par)}</select></label></div>
+    <div class="stamps" aria-label="최근 7일 도장">${days.join("")}</div>
+    <div class="btns"><button class="b primary" id="duogo">${doneToday?"오늘 도장 받았어요 · 한 번 더":"오늘 10분 시작"}</button></div>
+  </section>`;
+}
+function bindDuo(){
+  const go=$("#duogo");if(!go)return;
+  const upd=()=>{pair={kid:$("#pk").value,par:$("#pp").value};save("vk_pair",pair);renderHome()};
+  $("#pk").onchange=upd;$("#pp").onchange=upd;
+  if(pair.kid===pair.par){go.disabled=true;go.textContent="아이와 부모를 다른 사람으로 골라 주세요";return}
+  go.onclick=startDuo;
+}
+function startDuo(){
+  const d=DUO_DECK,all=words[d];
+  if(!all||!all.length) return;
+  const P=[{n:pair.kid,kid:true},{n:pair.par,kid:false}];
+  P.forEach(p=>{p.m=memOf(p.n);p.list=pick(d,false,p.m).slice(0,DUO_N);p.res=[]});
+  // 두 사람에게 같은 단어가 나오지 않게(부모가 아이 차례의 답을 보고 맞히지 않도록)
+  const used=new Set(P[0].list.map(x=>x[0]));
+  if(P[1].list.some(x=>used.has(x[0]))){
+    const seen=new Set();
+    P[1].list=pick(d,false,P[1].m).concat(shuffle(all)).filter(x=>!used.has(x[0])&&!seen.has(x[0])&&seen.add(x[0])).slice(0,DUO_N);
+  }
+  const turns=[];for(let k=0;k<DUO_N;k++)for(const p of P)if(p.list[k])turns.push([p,p.list[k]]);
+  let i=0;
+  function show(){
+    const [p,[w,m]]=turns[i];
+    const wrongs=shuffle(all.filter(x=>x[1]!==m)).slice(0,3).map(x=>x[1]);
+    const opts=shuffle([m,...wrongs]);
+    app.innerHTML=`<div class="study-head"><button class="back" id="back">← 그만하기</button><span class="count">함께 10분 · ${i+1} / ${turns.length}</span></div>
+      <div class="turn ${p.kid?"kid":""}">${esc(p.n)} 차례</div>
+      <div class="card" style="min-height:160px;cursor:default"><div class="word">${esc(w)}</div><button class="say" id="say">🔊 발음 듣기</button></div>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+    $("#back").onclick=()=>{loadMe();renderHome()};$("#say").onclick=()=>speak(w);
+    let answered=false;
+    app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(answered)return;answered=true;
+      const ok=opts[+b.dataset.k]===m;
+      app.querySelectorAll(".opt").forEach(x=>{if(opts[+x.dataset.k]===m)x.classList.add("ok")});
+      if(!ok)b.classList.add("no");
+      (p.m[d]=p.m[d]||{})[w]=Math.max(0,Math.min(MAXBOX,ok?boxOf(d,w,p.m)+1:0));saveMemOf(p.n,p.m);bumpDay(p.n);
+      p.res.push({w,m,ok});speak(w);
+      setTimeout(()=>{i++;i<turns.length?show():duoDone(P)},ok?800:1800);
+    });
+  }
+  show();
+}
+function duoDone(P){
+  const st=load(stampKey(),{});st[dayKey()]={kid:P[0].res.filter(r=>r.ok).length,par:P[1].res.filter(r=>r.ok).length};save(stampKey(),st);
+  const miss=P.flatMap(p=>p.res.filter(r=>!r.ok).map(r=>({...r,n:p.n})));
+  app.innerHTML=`<div class="result">
+    <h2>오늘 함께 10분 끝</h2>
+    <div class="bigstamp">참<br>잘했어요</div>
+    <div class="score2">${P.map(p=>`<div><b>${esc(p.n)}</b><div><span class="big">${p.res.filter(r=>r.ok).length}</span> / ${p.res.length}</div></div>`).join("")}</div>
+    <div class="nums" style="text-align:center">연속 ${streak(st)}일째 도장</div>
+    ${miss.length?`<div><b>같이 다시 볼 단어</b><div class="miss">${miss.map(r=>`<div><span>${esc(r.w)}</span><span>${esc(r.m)} · ${esc(r.n)}</span></div>`).join("")}</div></div>`:`<div>둘 다 전부 맞혔어요.</div>`}
+    <div class="btns"><button class="b primary" id="home">처음으로</button></div>
+  </div>`;
+  $("#home").onclick=()=>{loadMe();renderHome()};
+}
+
+Promise.all(DECKS.map(dk=>fetch(dk.file).then(r=>r.json()).then(a=>{words[dk.id]=a}).catch(()=>{words[dk.id]=[]}))).then(renderHome);
+</script>
